@@ -519,10 +519,14 @@ require("nvim-treesitter").setup({
 	highlight = { enable = true },
 	indent = { enable = true },
 })
+vim.opt.foldlevelstart = 99 -- open all folds when a buffer is opened
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = treesitter_languages,
 	callback = function()
 		vim.treesitter.start()
+		-- Treesitter-based folding (window-local options)
+		vim.wo[0][0].foldmethod = "expr"
+		vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
 	end,
 })
 
