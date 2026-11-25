@@ -417,7 +417,20 @@ vim.api.nvim_set_hl(0, "DiffTextAdd", { bg = "#d4f5d4", bold = true })
 vim.api.nvim_set_hl(0, "Normal", { ctermbg = "NONE", bg = "NONE" })
 
 -- https://github.com/nvim-lualine/lualine.nvim
-require("lualine").setup({})
+require("lualine").setup({
+	tabline = {
+		lualine_a = {
+			{
+				"tabs",
+				mode = 1, -- 0 = tab number, 1 = tab name, 2 = number + name
+				max_length = vim.o.columns,
+				use_mode_colors = true,
+			},
+		},
+	},
+})
+-- Rename current tab (empty argument clears the name)
+vim.keymap.set("n", "<leader>tr", ":LualineRenameTab ", { noremap = true, desc = "Rename tab" })
 
 -- https://github.com/chiedo/vim-case-convert
 vim.keymap.set("v", ",vc-", ":CamelToHyphen<CR>a", { noremap = false, silent = true, desc = "CamelToDash" })
