@@ -45,12 +45,6 @@ vim.lsp.config("tinymist", {
 	root_markers = { "typst.toml", ".git" },
 })
 vim.lsp.enable("tinymist")
-vim.lsp.config("kotlin_lsp", {
-	cmd = { "kotlin-lsp", "--stdio" },
-	filetypes = { "kotlin" },
-	root_markers = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", ".git" },
-})
-vim.lsp.enable("kotlin_lsp")
 vim.lsp.config("yamlls", {
 	settings = {
 		yaml = {
@@ -175,15 +169,4 @@ require("blink.cmp").setup({
 			force_version = "1.*",
 		},
 	},
-})
-
--- java
-local jdtls_group = vim.api.nvim_create_augroup("JdtlsSetup", { clear = true })
-
-vim.api.nvim_create_autocmd("FileType", {
-	group = jdtls_group,
-	pattern = "java",
-	callback = function()
-		require("ide.jdtls-setup").setup({})
-	end,
 })

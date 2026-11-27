@@ -393,8 +393,19 @@ local plugins = {
 	{ "https://github.com/rcarriga/nvim-dap-ui" },
 	{ "https://github.com/theHamsta/nvim-dap-virtual-text" },
 
-	-- java setup
-	{ "mfussenegger/nvim-jdtls" },
+	-- Java and Kotlin through JetBrains' intellij-server. Must load at startup (no ft lazy-loading),
+	-- the project import starts from the build file before any source file is open.
+	-- The first start asks for region, EULA and usage statistics (set accept_eula/region/data_sharing to skip).
+	{
+		"JetBrains/intellij-lsp.nvim",
+		dependencies = { "mfussenegger/nvim-dap" },
+		opts = {
+			-- The default <leader> maps would shadow overseer, dap and hover maps in Java/Kotlin buffers
+			keymaps = { prefix = "," },
+			-- Keep the colorscheme configured in this file instead of the bundled islands-dark
+			colorscheme = false,
+		},
+	},
 
 	-- Other dependencies that are installed elsewhere
 	-- { "https://github.com/nvim-treesitter/nvim-treesitter" },
