@@ -124,7 +124,17 @@ local function java_format_lines(first, last)
 	local buf = vim.api.nvim_get_current_buf()
 	local input = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n"
 
-	local result = vim.system({ "palantir-java-format", "--palantir", "--lines", first .. ":" .. last, "-" }, { stdin = input, text = true }):wait()
+	-- Import cleanup always covers the whole file, so turn it off to keep the edit within the range.
+	local cmd = {
+		"palantir-java-format",
+		"--palantir",
+		"--skip-removing-unused-imports",
+		"--skip-sorting-imports",
+		"--lines",
+		first .. ":" .. last,
+		"-",
+	}
+	local result = vim.system(cmd, { stdin = input, text = true }):wait()
 	if result.code ~= 0 then
 		vim.notify(result.stderr, vim.log.levels.ERROR)
 		return
