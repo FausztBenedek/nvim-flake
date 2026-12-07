@@ -107,9 +107,36 @@ vim.api.nvim_set_keymap(
 	{ noremap = true, silent = true, desc = "Formats the buffer's content" }
 )
 
-vim.api.nvim_set_keymap(
-	"v",
-	"<leader>ll",
-	":'<,'>Format<CR>",
-	{ noremap = true, silent = true, desc = "Formats selected content" }
-)
+-- Java: format only the selected lines. formatter.nvim would pipe just the
+-- selection to the formatter, which cannot parse a fragment, so send the whole
+-- buffer and restrict the formatter with --lines instead.
+local function java_format_lines(first, last)
+	local exe = vim.fn.executable("palantir-java-format") == 1 and "palantir-java-format" or "google-java-format"
+	local buf = vim.api.nvim_get_current_buf()
+	local input = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n"
+
+	local result = vim.system({ exe, "--lines", first .. ":" .. last, "-" }, { stdin = input, text = true }):wait()
+	if result.code ~= 0 then
+		vim.notify(result.stderr, vim.log.levels.ERROR)
+		return
+	end
+
+	local view = vim.fn.winsaveview()
+	local output = vim.split(result.stdout, "\n", { trimempty = true })
+	vim.api.nvim_buf_set_lines(buf, 0, -1, false, output)
+	vim.fn.winrestview(view)
+end
+
+vim.keymap.set("x", "<leader>ll", function()
+	local first, last = vim.fn.line("v"), vim.fn.line(".")
+	if first > last then
+		first, last = last, first
+	end
+	vim.cmd("normal! \27") -- leave visual mode so the range is usable
+
+	if vim.bo.filetype == "java" then
+		java_format_lines(first, last)
+	else
+		vim.cmd(first .. "," .. last .. "Format")
+	end
+end, { silent = true, desc = "Formats selected content" })
