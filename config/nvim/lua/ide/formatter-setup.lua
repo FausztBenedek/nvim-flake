@@ -62,7 +62,13 @@ require("formatter").setup({
 			require("formatter.filetypes.python").ruff,
 		},
 		java = {
-			require("formatter.filetypes.java").google_java_format,
+			function()
+				return {
+					exe = "palantir-java-format",
+					args = { "--palantir", "-" },
+					stdin = true,
+				}
+			end,
 		},
 		typst = {
 			function()
@@ -111,11 +117,14 @@ vim.api.nvim_set_keymap(
 -- selection to the formatter, which cannot parse a fragment, so send the whole
 -- buffer and restrict the formatter with --lines instead.
 local function java_format_lines(first, last)
-	local exe = vim.fn.executable("palantir-java-format") == 1 and "palantir-java-format" or "google-java-format"
+	if vim.fn.executable("palantir-java-format") == 0 then
+		vim.notify("palantir-java-format is not on PATH", vim.log.levels.ERROR)
+		return
+	end
 	local buf = vim.api.nvim_get_current_buf()
 	local input = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n"
 
-	local result = vim.system({ exe, "--lines", first .. ":" .. last, "-" }, { stdin = input, text = true }):wait()
+	local result = vim.system({ "palantir-java-format", "--palantir", "--lines", first .. ":" .. last, "-" }, { stdin = input, text = true }):wait()
 	if result.code ~= 0 then
 		vim.notify(result.stderr, vim.log.levels.ERROR)
 		return

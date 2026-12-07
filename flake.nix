@@ -70,6 +70,7 @@
           # has no project dependencies. Debugged code runs under the project's own venv.
           # Pinned to 3.14 to match the venvs in use, so pydevd's compiled speedups load.
           debugpy-python = pkgs.python314.withPackages (ps: [ ps.debugpy ]);
+          palantir-java-format = pkgs.callPackage ./palantir-java-format.nix { };
           dependencies = with pkgs; [
             fzf
             tree-sitter
@@ -110,7 +111,8 @@
 
             # Neovim plugins managed by Nix instead of Lazy.nvim
             vimPlugins.blink-cmp
-          ] ++ lib.optionals stdenv.hostPlatform.isLinux [
+          ] ++ lib.optional (palantir-java-format != null) palantir-java-format
+          ++ lib.optionals stdenv.hostPlatform.isLinux [
             # lldb-dap, the debug adapter for compiled languages (Rust/C/C++). Linux only: on
             # macOS it comes from the Xcode command line tools, found via `xcrun` in
             # dap-setup.lua, because nixpkgs' lldb has no codesigned debugserver there and
